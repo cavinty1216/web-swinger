@@ -347,6 +347,8 @@ const player = {
   rollInput: 0,
   fovKick: 0,
   attachCooldown: 0,
+  lastAnchor: new THREE.Vector3(),
+  lastAnchorT: 0,
   swingCount: 0,
   groundT: 0,
   wallT: 0
@@ -439,7 +441,6 @@ function genBuilding(ix, iz, rng, group, rec) {
   const pts = [];
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     pts.push(new THREE.Vector3(cx + sx * w / 2, h, cz + sz * d / 2));
-    pts.push(new THREE.Vector3(cx + sx * w / 2, h * 0.72, cz + sz * d / 2));
   }
   pts.push(new THREE.Vector3(cx, h, cz - d / 2));
   pts.push(new THREE.Vector3(cx, h, cz + d / 2));
@@ -548,9 +549,11 @@ function findAttachPoint(out) {
         if (dist < 9 || dist > 58) continue;
         if (dy < -26) continue;
         if (player.mode === 'swing' && player.anchor.distanceToSquared(pt) < 9) continue;
+        if (player.lastAnchorT > 0 && player.lastAnchor.distanceToSquared(pt) < 49) continue;
         const fdot = (dx * hx + dz * hz) / Math.max(dh, 0.01);
         if (fdot < -0.2) continue;
-        let score = fdot * 1.7 + clamp(dy, -26, 40) / 42 * 0.55 - Math.abs(dist - 27) / 44;
+        const lateral = Math.abs(dx * hz - dz * hx); // sideways offset from the flight line
+        let score = fdot * 1.7 + clamp(dy, -26, 40) / 42 * 0.55 - Math.abs(dist - 30) / 44 - lateral * 0.012;
         score += Math.min(dx * hx + dz * hz, 48) / 78;
         if (score > bestScore) { bestScore = score; out.copy(pt); found = true; }
       }
@@ -796,14 +799,37 @@ function applyCollisions(dt) {
         const penZ1 = p.z - (b.z0 - R);
         const penZ2 = (b.z1 + R) - p.z;
         const m = Math.min(penX1, penX2, penZ1, penZ2);
-        if (m === penX1) { p.x = b.x0 - R; if (v.x > 0) v.x *= -0.08; }
-        else if (m === penX2) { p.x = b.x1 + R; if (v.x < 0) v.x *= -0.08; }
-        else if (m === penZ1) { p.z = b.z0 - R; if (v.z > 0) v.z *= -0.08; }
-        else { p.z = b.z1 + R; if (v.z < 0) v.z *= -0.08; }
-        const sp = v.length();
+        let nx = 0, nz = 0;
+        if (m === penX1) { p.x = b.x0 - R; nx = -1; }
+        else if (m === penX2) { p.x = b.x1 + R; nx = 1; }
+        else if (m === penZ1) { p.z = b.z0 - R; nz = -1; }
+        else { p.z = b.z1 + R; nz = 1; }
+        const vn = v.x * nx + v.z * nz; // negative = moving into the wall
+        if (vn < 0) { v.x -= nx * vn; v.z -= nz * vn; } // slide along the wall instead of stopping dead
         player.wallHits = (player.wallHits || 0) + 1;
-        if (sp > 22 && player.wallT <= 0) { player.wallT = 0.35; SFX.thud(); state.flash = Math.max(state.flash, 0.08); }
-        v.multiplyScalar(0.94);
+        if (-vn > 4.5) {
+          const sp = v.length();
+          if (sp > 20 && player.wallT <= 0) { player.wallT = 0.35; SFX.thud(); state.flash = Math.max(state.flash, 0.08); }
+          if (player.mode === 'swing') {
+            // wall kick: let go of the web, push off and keep the run flowing
+            player.mode = 'free';
+            player.attachCooldown = 0.32;
+            player.lastAnchor.copy(player.anchor);
+            player.lastAnchorT = 1.1;
+            player.rollInput = 0;
+            v.x += nx * 7; v.z += nz * 7;
+            v.y = Math.max(v.y, 7.5);
+            if (Math.hypot(v.x, v.z) < 21) {
+              heading(tmpV2);
+              v.x = tmpV2.x * 21 + nx * 4; v.z = tmpV2.z * 21 + nz * 4;
+            }
+            player.fovKick = Math.max(player.fovKick, 6);
+            SFX.whoosh(0.7);
+          } else if (player.mode === 'zip') {
+            endZip();
+          }
+        }
+        v.multiplyScalar(0.97);
       }
     }
   }
@@ -828,6 +854,7 @@ function simulate(dt) {
   const p = player.pos, v = player.vel;
   player.attachCooldown -= dt;
   player.zipCooldown = Math.max(0, player.zipCooldown - dt);
+  if (player.lastAnchorT > 0) player.lastAnchorT -= dt;
   if (player.comboT > 0) {
     player.comboT -= dt;
     if (player.comboT <= 0) { player.combo = 0; player.comboT = 0; }
@@ -1192,6 +1219,7 @@ function resetRun() {
   player.rollInput = 0;
   player.fovKick = 0;
   player.attachCooldown = 0;
+  player.lastAnchorT = 0;
   player.swingCount = 0;
   player.wallHits = 0;
   state.startZ = sz;
