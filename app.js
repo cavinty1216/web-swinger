@@ -246,7 +246,7 @@ scene.add(groundPlane);
 // street lights (instanced)
 const LIGHT_CAP = 220;
 const poleGeo = new THREE.CylinderGeometry(0.16, 0.24, 11, 5); poleGeo.translate(0, 5.5, 0);
-const lampGeo = new THREE.SphereGeometry(0.72, 8, 6); lampGeo.translate(0, 11.3, 0);
+const lampGeo = new THREE.SphereGeometry(0.58, 8, 6); lampGeo.translate(0, 11.3, 0);
 const poleInst = new THREE.InstancedMesh(poleGeo, new THREE.MeshLambertMaterial({ color: 0x2b2a36 }), LIGHT_CAP);
 const lampInst = new THREE.InstancedMesh(lampGeo, new THREE.MeshBasicMaterial({ color: 0xffdca6 }), LIGHT_CAP);
 poleInst.frustumCulled = false; lampInst.frustumCulled = false;
@@ -313,7 +313,7 @@ function buildHero() {
   const armL = new THREE.Group(); armL.position.set(-0.42, 0.62, 0); armL.add(new THREE.Mesh(armGeo, suit2)); g.add(armL);
   const armR = new THREE.Group(); armR.position.set(0.42, 0.62, 0); armR.add(new THREE.Mesh(armGeo, suit2)); g.add(armR);
 
-  g.scale.setScalar(1.55);
+  g.scale.setScalar(1.35);
   g.userData = { armL, armR };
   scene.add(g);
   return g;
@@ -473,13 +473,13 @@ let groundSnapX = 1e9, groundSnapZ = 1e9;
 function rebuildStreetLights() {
   let n = 0;
   for (const rec of cells.values()) {
-    if (n >= LIGHT_CAP) break;
-    // one lamp per cell corner intersection (offset shell)
+    if (n + 1 >= LIGHT_CAP) break;
+    // two lamps per block, on opposite corners of the street intersection
     const lx = rec.ix * CELL + CELL / 2, lz = rec.iz * CELL + CELL / 2;
-    tmpMat.makeTranslation(lx, 0, lz);
-    poleInst.setMatrixAt(n, tmpMat);
-    lampInst.setMatrixAt(n, tmpMat);
-    n++;
+    tmpMat.makeTranslation(lx - 5.5, 0, lz - 5.5);
+    poleInst.setMatrixAt(n, tmpMat); lampInst.setMatrixAt(n, tmpMat); n++;
+    tmpMat.makeTranslation(lx + 5.5, 0, lz + 5.5);
+    poleInst.setMatrixAt(n, tmpMat); lampInst.setMatrixAt(n, tmpMat); n++;
   }
   poleInst.count = n; lampInst.count = n;
   poleInst.instanceMatrix.needsUpdate = true;
