@@ -801,6 +801,7 @@ function applyCollisions(dt) {
         else if (m === penZ1) { p.z = b.z0 - R; if (v.z > 0) v.z *= -0.08; }
         else { p.z = b.z1 + R; if (v.z < 0) v.z *= -0.08; }
         const sp = v.length();
+        player.wallHits = (player.wallHits || 0) + 1;
         if (sp > 22 && player.wallT <= 0) { player.wallT = 0.35; SFX.thud(); state.flash = Math.max(state.flash, 0.08); }
         v.multiplyScalar(0.94);
       }
@@ -1192,6 +1193,7 @@ function resetRun() {
   player.fovKick = 0;
   player.attachCooldown = 0;
   player.swingCount = 0;
+  player.wallHits = 0;
   state.startZ = sz;
   state.distance = 0;
   camDir.set(0, 0, -1);
