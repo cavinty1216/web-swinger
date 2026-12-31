@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1a1426">
+<title>WEB SWINGER</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+<canvas id="fx"></canvas>
+<div id="vignette"></div>
+<div id="flash"></div>
+<div id="reticle" class="hidden"><div class="diamond"></div></div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="hud-top">
+    <div id="dist-wrap"><span id="dist">0 m</span><span id="best-label">BEST <b id="best">0 m</b></span></div>
+    <div id="combo" class="hidden"><span id="combo-x">x1</span><span class="combo-label">COMBO</span><div id="combo-bar"><i id="combo-fill"></i></div></div>
+  </div>
+  <div id="hud-buttons">
+    <button id="btn-mute" aria-label="음소거" title="음소거 (M)">🔊</button>
+    <button id="btn-reset" aria-label="리셋" title="리셋 (R)">↺</button>
+  </div>
+  <div id="speedo">
+    <div id="speed-num-row"><span id="speed-num">0</span><span id="speed-unit">km/h</span></div>
+    <div id="speed-bar"><i id="speed-fill"></i></div>
+  </div>
+  <button id="btn-zip" class="hidden">ZIP</button>
+  <div id="hint">길게 누르면 웹 발사 · 떼면 슈퍼 런치 · SHIFT = 웹 짚</div>
+</div>
+
+<!-- Title -->
+<div id="title-screen">
+  <div class="title-inner">
+    <p class="eyebrow">GOLDEN HOUR CITY · 3D WEB-SWING ARCADE</p>
+    <h1><em>WEB</em><span>SWINGER</span></h1>
+    <p class="tagline">노을 진 빌딩 숲을 가로질러 날아라.</p>
+    <button id="btn-play">PLAY</button>
+    <ul class="controls">
+      <li><kbd>마우스 왼쪽</kbd> / <kbd>SPACE</kbd> 길게 누르기 — 웹 발사·스윙, 떼면 슈퍼 런치</li>
+      <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 방향키 — 당기기(W)·풀기(S)·방향 전환(A/D)</li>
+      <li><kbd>SHIFT</kbd> / <kbd>우클릭</kbd> / <kbd>ZIP</kbd> — 앞 건물로 웹 짚 대시</li>
+    </ul>
+    <p class="fineprint">바닥에 닿아도 끝나지 않아요 · <kbd>R</kbd> 리셋 · <kbd>M</kbd> 음소거</p>
+  </div>
+</div>
+<div id="fatal" class="hidden">이 브라우저에서는 WebGL을 사용할 수 없어요.</div>
+<script src="lib/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
