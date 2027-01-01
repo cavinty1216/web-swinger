@@ -969,11 +969,11 @@ const TODS = {
   },
   night: {
     icon: '🌙', label: 'NIGHT',
-    sky: { top: [0.005, 0.010, 0.05], mid: [0.020, 0.038, 0.14], hor: [0.075, 0.09, 0.24], low: [0.012, 0.016, 0.05], haze: [0.043, 0.063, 0.157], sunCol: [0.42, 0.55, 0.9], sunGlow: 0.55, cloud: 0.05, star: 1.0 },
+    sky: { top: [0.005, 0.010, 0.05], mid: [0.024, 0.045, 0.16], hor: [0.105, 0.13, 0.31], low: [0.022, 0.030, 0.085], haze: [0.075, 0.10, 0.24], sunCol: [0.42, 0.55, 0.9], sunGlow: 0.55, cloud: 0.05, star: 1.0 },
     sunDir: [0.42, 0.52, -0.74], sunSprite: { color: 0xcfe0ff, opacity: 0.60, scale: 260 },
     hemi: { sky: 0x6274c4, ground: 0x0e1222, int: 0.95 },
     sun: { color: 0x9fb8ff, int: 0.9 }, rim: { color: 0x7a68ff, int: 0.85 },
-    fog: { color: 0x0b1028, near: 60, far: 420 }, exposure: 1.35,
+    fog: { color: 0x121a3c, near: 60, far: 420 }, exposure: 1.35,
     facade: { tint: 0x8e99c2, emissive: 0xffc27a, int: 1.8, spec: 0xb8c8ff }, roof: 0x262b44, trim: 0x1c2036,
     ground: 0x6f78a0, groundSpec: 0x4a5a90,
     lamp: 0xffe2a0, lampHalo: 0.62, ringHalo: 0.42, heli: 0xffffff, sign: 0xffffff, halo: 0.55, lobby: 0xe6d0b2,
