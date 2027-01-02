@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1a1426">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>WEB SWINGER 3.1 — Full-Option Graphics Remaster</title>
+<title>WEB SWINGER 3.2 — PS-Style Swing · Dive · Point Launch</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-tod="sunset">
@@ -36,6 +36,7 @@
     <button id="btn-pause" aria-label="일시정지" title="일시정지 (Esc)">⏸</button>
     <button id="btn-reset" aria-label="리셋" title="처음 자리로 (R)">↺</button>
   </div>
+  <div id="pad-pill" class="hidden">🎮 PAD</div>
   <div id="gfx-panel" class="hidden">
     <div class="gfx-title">GRAPHICS · <span id="gfx-preset-label">ULTRA</span></div>
     <div class="gfx-presets" id="gfx-presets" role="group" aria-label="그래픽 프리셋">
@@ -52,13 +53,14 @@
   <div id="speedo">
     <div id="speed-num-row"><span id="speed-num">0</span><span id="speed-unit">km/h</span></div>
     <div id="speed-bar"><i id="speed-fill"></i></div>
+    <div id="zip-pips" aria-label="웹 짚 충전 2회"><i></i><i></i><span>ZIP</span></div>
   </div>
   <div id="actions">
-    <button id="btn-swing" aria-label="스윙 (길게 누르기)">SWING</button>
-    <button id="btn-jump" aria-label="점프">JUMP</button>
-    <button id="btn-zip" aria-label="집 오르기">ZIP</button>
-    <button id="btn-trick" aria-label="에어 트릭">FLIP</button>
-    <button id="btn-launch" aria-label="포인트 런치">LAUNCH</button>
+    <button id="btn-swing" aria-label="스윙 (R2 · 길게 누르기)"><span class="bl">SWING</span><span class="tag">R2</span></button>
+    <button id="btn-jump" aria-label="점프 · 릴리즈 점프 · 포인트 런치 (×)"><span class="bl">JUMP</span><span class="tag">×</span></button>
+    <button id="btn-zip" aria-label="웹 짚 · 포인트 런치 지점 (L2+R2)"><span class="bl">ZIP</span><span class="tag">L2+R2</span></button>
+    <button id="btn-dive" aria-label="다이브 (L3 · 길게 누르기)"><span class="bl">DIVE</span><span class="tag">L3</span></button>
+    <button id="btn-trick" aria-label="에어 트릭 (△)"><span class="bl">FLIP</span><span class="tag">△</span></button>
   </div>
   <div id="hint"></div>
 </div>
@@ -66,8 +68,8 @@
 <!-- Title -->
 <div id="title-screen">
   <div class="title-inner">
-    <p class="eyebrow">FULL-OPTION GRAPHICS REMASTER · PBR · HDRI · PLANAR REFLECTIONS</p>
-    <h1><em>WEB</em><span>SWINGER</span><i class="ver">3.1</i></h1>
+    <p class="eyebrow">PS-STYLE SWING · DIVE SLINGSHOT · POINT LAUNCH · GAMEPAD READY</p>
+    <h1><em>WEB</em><span>SWINGER</span><i class="ver">3.2</i></h1>
     <p class="tagline">노을 진 빌딩 숲 위에서, 그냥 날아요.</p>
     <button id="btn-play">자유 비행 시작</button>
     <div class="title-sub">
@@ -85,11 +87,12 @@
       <button class="gfx-chip" data-preset="PERF">PERF</button>
     </div>
     <ul class="controls">
-      <li><kbd>왼클릭</kbd> 길게 — 스마트 앵커 스윙 · 떼면 슈퍼 런치 · <kbd>SPACE</kbd> 점프 · <kbd>SHIFT</kbd>/<kbd>우클릭</kbd> 집(ZIP)</li>
-      <li><kbd>W A S D</kbd> 방향 · <kbd>←</kbd><kbd>→</kbd> 시점 회전 · 마우스 드래그/드래그 시점(위로 밀면 위를 봄) · <kbd>F</kbd> 포인트 런치 · <kbd>Q</kbd><kbd>E</kbd> 에어 플립</li>
-      <li><kbd>T</kbd> 시간대 · <kbd>G</kbd> 그래픽 설정 · <kbd>H</kbd> 미니멀 UI · <kbd>M</kbd> 소리 · <kbd>R</kbd> 리셋 · <kbd>Esc</kbd> 일시정지</li>
+      <li><kbd>왼클릭</kbd>/<kbd>SHIFT</kbd> 홀드 스윙 · 떼면 런치 · <kbd>SPACE</kbd> 점프(스윙 중 릴리즈 점프 / 도착 시 포인트 런치 / 월킥)</li>
+      <li><kbd>우클릭</kbd>/<kbd>E</kbd>/<kbd>F</kbd> 웹 짚·포인트(2회) · <kbd>C</kbd>/<kbd>CTRL</kbd> 다이브 → 스윙 슬링샷 · <kbd>Q</kbd> 트릭 · <kbd>W A S D</kbd> · 드래그 시점</li>
+      <li><kbd>🎮</kbd> R2 스윙 · × 점프·릴리즈 점프·포인트 런치 · L2+R2 / L1 / ○ 웹 짚 · L3/R3 다이브 · △ 트릭 · 좌스틱 이동 · 우스틱 시점</li>
+      <li><kbd>T</kbd> 시간대 · <kbd>G</kbd> 그래픽 · <kbd>H</kbd> 미니멀 · <kbd>M</kbd> 소리 · <kbd>R</kbd> 리셋 · <kbd>Esc</kbd> 일시정지</li>
     </ul>
-    <p class="fineprint">아이패드 터치: 오른쪽 <b>SWING</b> 길게 누르기 · <b>JUMP</b> · <b>ZIP</b> · 왼쪽 빈 화면 드래그로 시점</p>
+    <p class="fineprint">아이패드 터치: 오른쪽 <b>SWING</b>(R2) 길게 · <b>JUMP</b>(×) · <b>ZIP</b>(L2+R2) · <b>DIVE</b>(L3) 길게 · <b>FLIP</b>(△) · 왼쪽 빈 화면 드래그로 시점</p>
   </div>
 </div>
 
@@ -105,8 +108,8 @@
       <button id="btn-p-score" class="ghost">스코어 어택 90초</button>
     </div>
     <ul class="controls small">
-      <li><kbd>왼클릭</kbd> 길게 스윙 · 떼면 런치 · <kbd>SPACE</kbd> 점프 · <kbd>SHIFT</kbd> ZIP · <kbd>F</kbd> 포인트 런치</li>
-      <li><kbd>W A S D</kbd> 방향 · <kbd>←</kbd><kbd>→</kbd> 시점 · <kbd>Q</kbd><kbd>E</kbd> 에어 트릭 · <kbd>G</kbd> 그래픽 · <kbd>T</kbd> 시간대 · <kbd>H</kbd> 미니멀 · <kbd>M</kbd> 소리</li>
+      <li><kbd>왼클릭</kbd>/<kbd>SHIFT</kbd> 홀드 스윙 · 떼면 런치 · <kbd>SPACE</kbd> 점프·릴리즈 점프·포인트 런치 · <kbd>우클릭</kbd>/<kbd>E</kbd> 웹 짚·포인트</li>
+      <li><kbd>C</kbd>/<kbd>CTRL</kbd> 다이브 · <kbd>Q</kbd> 트릭 · <kbd>W A S D</kbd> 방향 · <kbd>G</kbd> 그래픽 · <kbd>T</kbd> 시간대 · <kbd>H</kbd> 미니멀 · <kbd>M</kbd> 소리</li>
     </ul>
   </div>
 </div>

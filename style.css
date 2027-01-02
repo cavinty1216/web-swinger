@@ -167,17 +167,30 @@ html, body {
 #speed-unit { font-size: 13px; letter-spacing: 0.12em; color: #ffd9a8; font-weight: 700; }
 #speed-bar { width: clamp(104px, 15vw, 184px); height: 5px; background: rgba(255, 255, 255, 0.16); border-radius: 99px; overflow: hidden; margin-top: 6px; }
 #speed-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #7fe3ff, #ffb347, #ff5a3d); border-radius: 99px; }
+#zip-pips { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+#zip-pips i { width: 17px; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(127, 227, 255, 0.3); transition: background 0.15s ease, box-shadow 0.15s ease; }
+#zip-pips i.on { background: linear-gradient(90deg, #7fe3ff, #c8f4ff); box-shadow: 0 0 8px rgba(127, 227, 255, 0.75); }
+#zip-pips span { font-size: 9px; letter-spacing: 0.18em; font-weight: 800; color: #bfe9ff; opacity: 0.8; margin-left: 2px; }
+#pad-pill {
+  position: absolute; top: max(108px, calc(env(safe-area-inset-top) + 96px)); left: max(18px, env(safe-area-inset-left));
+  font-size: 10px; letter-spacing: 0.16em; font-weight: 800; color: #d6efff;
+  background: rgba(16, 10, 28, 0.5); border: 1px solid rgba(127, 227, 255, 0.38); padding: 3px 10px; border-radius: 999px;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+#pad-pill.hidden { display: none; }
 
 /* ---------- Touch action cluster (right thumb) ---------- */
 #actions { display: none; }
 #actions.show { display: block; }
 #actions button {
   position: absolute; border-radius: 50%; pointer-events: auto; touch-action: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1;
   font-family: inherit; font-weight: 900; font-style: italic; letter-spacing: 0.06em; color: #eafcff;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   transition: transform 0.08s ease, filter 0.08s ease, opacity 0.15s ease, box-shadow 0.15s ease;
 }
+#actions button .tag { font-style: normal; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; opacity: 0.66; margin-top: 3px; }
 #actions button.pressing, #actions button:active { transform: scale(0.92); filter: brightness(1.45); }
 #btn-swing {
   right: max(24px, calc(env(safe-area-inset-right) + 14px)); bottom: max(26px, calc(env(safe-area-inset-bottom) + 14px));
@@ -186,6 +199,7 @@ html, body {
   background: radial-gradient(circle at 35% 30%, rgba(255, 220, 130, 0.5), rgba(60, 34, 18, 0.58));
   color: #fff6de; box-shadow: 0 0 28px rgba(255, 190, 70, 0.32), inset 0 0 22px rgba(255, 210, 130, 0.18);
 }
+#btn-swing .tag { font-size: 10px; opacity: 0.8; }
 #btn-swing.pressing { box-shadow: 0 0 42px rgba(255, 205, 90, 0.9), inset 0 0 26px rgba(255, 225, 150, 0.4); }
 #btn-jump {
   right: max(150px, calc(env(safe-area-inset-right) + 140px)); bottom: max(30px, calc(env(safe-area-inset-bottom) + 18px));
@@ -195,36 +209,37 @@ html, body {
   color: #f0ffe8; box-shadow: 0 0 20px rgba(150, 255, 160, 0.26);
 }
 #btn-zip {
-  right: max(34px, calc(env(safe-area-inset-right) + 24px)); bottom: max(150px, calc(env(safe-area-inset-bottom) + 138px));
+  right: max(34px, calc(env(safe-area-inset-right) + 24px)); bottom: max(152px, calc(env(safe-area-inset-bottom) + 140px));
   width: 76px; height: 76px; font-size: 14px;
   border: 2px solid rgba(127, 227, 255, 0.85);
   background: radial-gradient(circle at 35% 30%, rgba(127, 227, 255, 0.45), rgba(20, 30, 60, 0.6));
   box-shadow: 0 0 20px rgba(127, 227, 255, 0.3);
 }
+#btn-dive {
+  right: max(122px, calc(env(safe-area-inset-right) + 112px)); bottom: max(148px, calc(env(safe-area-inset-bottom) + 136px));
+  width: 64px; height: 64px; font-size: 12px;
+  border: 2px solid rgba(120, 190, 255, 0.8);
+  background: radial-gradient(circle at 35% 30%, rgba(120, 190, 255, 0.42), rgba(14, 30, 58, 0.62));
+  color: #e6f6ff; box-shadow: 0 0 18px rgba(110, 180, 255, 0.28);
+}
+#btn-dive.active, #btn-dive.pressing { box-shadow: 0 0 32px rgba(120, 200, 255, 0.85), inset 0 0 20px rgba(150, 210, 255, 0.35); filter: brightness(1.35); }
 #btn-trick {
-  right: max(122px, calc(env(safe-area-inset-right) + 112px)); bottom: max(142px, calc(env(safe-area-inset-bottom) + 130px));
+  right: max(240px, calc(env(safe-area-inset-right) + 230px)); bottom: max(40px, calc(env(safe-area-inset-bottom) + 28px));
   width: 58px; height: 58px; font-size: 11px;
   border: 2px solid rgba(185, 140, 255, 0.8);
   background: radial-gradient(circle at 35% 30%, rgba(185, 140, 255, 0.45), rgba(30, 20, 60, 0.6));
   box-shadow: 0 0 20px rgba(170, 120, 255, 0.3);
 }
-#btn-launch {
-  right: max(236px, calc(env(safe-area-inset-right) + 226px)); bottom: max(112px, calc(env(safe-area-inset-bottom) + 100px));
-  width: 54px; height: 54px; font-size: 9.5px; letter-spacing: 0.04em;
-  border: 2px solid rgba(255, 215, 106, 0.7);
-  background: radial-gradient(circle at 35% 30%, rgba(255, 220, 130, 0.4), rgba(50, 30, 20, 0.6));
-  color: #fff4d8;
-}
 #btn-zip.cool, #btn-trick.cool { opacity: 0.38; }
-#btn-launch.ready { border-color: #ffe08a; box-shadow: 0 0 30px rgba(255, 200, 80, 0.85), inset 0 0 16px rgba(255, 220, 130, 0.35); animation: readypulse 0.8s ease-in-out infinite; }
+#btn-zip.ready, #btn-jump.ready { border-color: #ffe08a; box-shadow: 0 0 30px rgba(255, 200, 80, 0.85), inset 0 0 16px rgba(255, 220, 130, 0.35); animation: readypulse 0.8s ease-in-out infinite; }
 @keyframes readypulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 
 #hint {
   position: absolute; bottom: max(26px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
   font-size: 12px; color: #fff; opacity: 0; transition: opacity 0.7s;
-  background: rgba(16, 10, 28, 0.5); padding: 8px 18px; border-radius: 999px;
+  background: rgba(16, 10, 28, 0.5); padding: 8px 18px; border-radius: 22px;
   border: 1px solid rgba(255, 255, 255, 0.16); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  white-space: nowrap;
+  max-width: min(96vw, 1200px); width: max-content; text-align: center; line-height: 1.5; word-break: keep-all;
 }
 #hint.show { opacity: 0.9; }
 
@@ -318,7 +333,7 @@ h1 .ver {
   background: rgba(16, 10, 28, 0.46); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px;
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
-.controls li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.controls li { white-space: normal; line-height: 1.7; padding: 1px 0; }
 .controls.small { margin-top: 22px; font-size: 12px; max-width: 600px; }
 kbd {
   display: inline-block; font-family: inherit; font-size: 0.86em; font-weight: 700; color: #fff;
@@ -392,11 +407,14 @@ kbd {
   #speedo { left: max(14px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); }
   #speed-num { font-size: 34px; }
   #speed-bar { width: 100px; }
-  #btn-swing { right: max(14px, calc(env(safe-area-inset-right) + 8px)); bottom: max(20px, calc(env(safe-area-inset-bottom) + 10px)); width: 92px; height: 92px; font-size: 15px; }
-  #btn-jump { right: max(114px, calc(env(safe-area-inset-right) + 106px)); bottom: max(24px, calc(env(safe-area-inset-bottom) + 14px)); width: 60px; height: 60px; font-size: 12px; }
-  #btn-zip { right: max(22px, calc(env(safe-area-inset-right) + 14px)); bottom: max(120px, calc(env(safe-area-inset-bottom) + 112px)); width: 60px; height: 60px; font-size: 12px; }
-  #btn-trick { right: max(92px, calc(env(safe-area-inset-right) + 84px)); bottom: max(122px, calc(env(safe-area-inset-bottom) + 114px)); width: 50px; height: 50px; font-size: 10px; }
-  #btn-launch { right: max(154px, calc(env(safe-area-inset-right) + 146px)); bottom: max(96px, calc(env(safe-area-inset-bottom) + 88px)); width: 48px; height: 48px; font-size: 8.5px; }
+  #pad-pill { top: max(78px, calc(env(safe-area-inset-top) + 68px)); left: max(12px, env(safe-area-inset-left)); font-size: 9px; padding: 2px 8px; }
+  #btn-swing { right: max(12px, calc(env(safe-area-inset-right) + 8px)); bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px)); width: 88px; height: 88px; font-size: 15px; }
+  #btn-jump { right: max(112px, calc(env(safe-area-inset-right) + 106px)); bottom: max(22px, calc(env(safe-area-inset-bottom) + 14px)); width: 60px; height: 60px; font-size: 12px; }
+  #btn-zip { right: max(22px, calc(env(safe-area-inset-right) + 16px)); bottom: max(118px, calc(env(safe-area-inset-bottom) + 110px)); width: 60px; height: 60px; font-size: 12px; }
+  #btn-dive { right: max(94px, calc(env(safe-area-inset-right) + 88px)); bottom: max(118px, calc(env(safe-area-inset-bottom) + 110px)); width: 52px; height: 52px; font-size: 10px; }
+  #btn-trick { right: max(180px, calc(env(safe-area-inset-right) + 174px)); bottom: max(26px, calc(env(safe-area-inset-bottom) + 18px)); width: 48px; height: 48px; font-size: 9.5px; }
+  #actions button .tag { font-size: 8px; margin-top: 2px; }
+  #btn-swing .tag { font-size: 9px; }
   #pause-screen, #result-screen { padding: 18px 14px; }
   #btn-resume, #btn-retry { padding: 13px 34px; font-size: 15px; }
   .ghost { padding: 10px 16px; font-size: 12px; }

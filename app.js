@@ -37,8 +37,9 @@ const el = {
   combo: $('combo'), comboX: $('combo-x'), comboFill: $('combo-fill'),
   speedNum: $('speed-num'), speedFill: $('speed-fill'),
   btnMute: $('btn-mute'), btnReset: $('btn-reset'), btnZip: $('btn-zip'), btnTod: $('btn-tod'),
-  btnPause: $('btn-pause'), btnZen: $('btn-zen'), btnTrick: $('btn-trick'), btnLaunch: $('btn-launch'),
+  btnPause: $('btn-pause'), btnZen: $('btn-zen'), btnTrick: $('btn-trick'), btnDive: $('btn-dive'),
   btnGfx: $('btn-gfx'), btnSwing: $('btn-swing'), btnJump: $('btn-jump'),
+  zipPips: Array.from(document.querySelectorAll('#zip-pips i')), padPill: $('pad-pill'),
   actions: $('actions'), gfxPanel: $('gfx-panel'), gfxPresets: Array.from(document.querySelectorAll('#gfx-presets button')),
   gfxPresetLabel: $('gfx-preset-label'), gfxMeta: $('gfx-meta'),
   tgMb: $('tg-mb'), tgRefl: $('tg-refl'), tgRays: $('tg-rays'),
@@ -370,12 +371,12 @@ const fx = { ctx: fxCanvas.getContext('2d'), w: 0, h: 0, dpr: 1, seeds: [] };
 for (let i = 0; i < 54; i++) {
   fx.seeds.push({ a: Math.random() * Math.PI * 2, p: Math.random(), sp: 0.5 + Math.random() * 0.8, len: 0.06 + Math.random() * 0.14, w: 1 + Math.random() * 1.6 });
 }
-function drawSpeedLines(speed) {
+function drawSpeedLines(speed, diveK) {
   const c = fx.ctx;
   if (!c) return;
   c.setTransform(fx.dpr, 0, 0, fx.dpr, 0, 0);
   c.clearRect(0, 0, fx.w, fx.h);
-  const inten = clamp((speed - 22) / 48, 0, 1);
+  const inten = clamp(clamp((speed - 22) / 48, 0, 1) + (diveK || 0) * 0.42, 0, 1.2);
   if (inten <= 0.01 || state.zen) return;
   const cx = fx.w * 0.5, cy = fx.h * 0.46;
   const R = Math.max(fx.w, fx.h) * 0.62;
@@ -438,9 +439,13 @@ function updateHUD(dt) {
     }
     if (combo > 0) el.comboFill.style.width = clamp(player.comboT / COMBO_TIME * 100, 0, 100).toFixed(1) + '%';
   }
-  el.btnZip.classList.toggle('cool', player.zipCooldown > 0.05);
+  const locked = G.isPerchLocked();
+  for (let i = 0; i < el.zipPips.length; i++) el.zipPips[i].classList.toggle('on', i < player.zipCharges);
+  el.btnZip.classList.toggle('cool', player.zipCharges <= 0 && !locked && player.launchWindow <= 0);
+  el.btnZip.classList.toggle('ready', locked);
   el.btnTrick.classList.toggle('cool', player.trickCooldown > 0.05 || player.mode !== 'free');
-  el.btnLaunch.classList.toggle('ready', G.isPerchLocked());
+  el.btnJump.classList.toggle('ready', player.launchWindow > 0);
+  el.btnDive.classList.toggle('active', !!player.diving);
   el.btnSwing.classList.toggle('pressing', !!(G.input.swingHeld || (G.input.pointerHeld && player.mode === 'swing')));
 
   if (state.phase === 'playing' && !state.paused) {
@@ -547,8 +552,8 @@ function setupActionButtons() {
 }
 function setHintText() {
   el.hint.textContent = isTouchLayout()
-    ? 'SWING 길게 눌러 스윙 · 떼면 런치 · 왼쪽 드래그로 시점 · JUMP 점프 · ZIP 집 오르기'
-    : '왼클릭 길게 스윙 · 떼면 런치 · SPACE 점프 · SHIFT ZIP · ←→ 시점 · H 미니멀 · G 그래픽';
+    ? 'SWING(R2) 홀드 스윙 · JUMP(×) 릴리즈 점프·포인트 런치 · ZIP(L2+R2) 웹 짚 · DIVE(L3) 길게 · 왼쪽 드래그 시점'
+    : '왼클릭/Shift 홀드 스윙 · Space 점프(스윙 중 릴리즈 점프/도착 시 포인트 런치) · 우클릭/E 웹 짚·포인트 · C/Ctrl 다이브 · Q 트릭 · 드래그 시점';
 }
 function startGame(mode) {
   if (typeof mode === 'string') state.mode = mode;
@@ -574,7 +579,7 @@ function setPaused(p) {
   state.paused = p;
   el.pause.classList.toggle('hidden', !p);
   if (p) {
-    G.input.pointerHeld = false; G.input.spaceHeld = false; G.input.swingHeld = false;
+    G.input.pointerHeld = false; G.input.spaceHeld = false; G.input.swingHeld = false; G.input.diveHeld = false;
     G.keys.left = G.keys.right = G.keys.up = G.keys.down = false;
     G.keys.lookL = G.keys.lookR = false;
     if (player.mode === 'swing') G.releaseSwing();
@@ -597,7 +602,7 @@ function endAttack() {
   if (player.mode === 'swing') G.releaseSwing();
   state.phase = 'result';
   state.paused = false;
-  G.input.pointerHeld = false; G.input.spaceHeld = false; G.input.swingHeld = false;
+  G.input.pointerHeld = false; G.input.spaceHeld = false; G.input.swingHeld = false; G.input.diveHeld = false;
   el.reticle.className = 'hidden';
   const score = Math.round(state.score);
   let tier = 0, name = 'ROOKIE', color = '#9fb0c8';
@@ -630,7 +635,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (state.phase !== 'playing' || state.paused) return;
   SFX.init(); SFX.resume();
   if (e.pointerType === 'mouse') {
-    if (e.button === 2) { e.preventDefault(); G.pressZip(); return; }
+    if (e.button === 2) { e.preventDefault(); G.pressZip(); return; }   // PS ○ : Zip to Point if locked, else Air Web Zip
     if (e.button !== 0) return;
     e.preventDefault();
     G.input.pointerHeld = true;
@@ -672,7 +677,7 @@ function endPointer(e) {
 window.addEventListener('pointerup', endPointer);
 window.addEventListener('pointercancel', endPointer);
 window.addEventListener('blur', () => {
-  G.input.pointerHeld = false; G.input.swingHeld = false; G.input.spaceHeld = false;
+  G.input.pointerHeld = false; G.input.swingHeld = false; G.input.spaceHeld = false; G.input.diveHeld = false;
   G.keys.left = G.keys.right = G.keys.up = G.keys.down = G.keys.lookL = G.keys.lookR = false;
   if (state.phase === 'playing' && !state.paused && player.mode === 'swing') G.releaseSwing();
   lookPointer = null;
@@ -697,10 +702,14 @@ window.addEventListener('keydown', (e) => {
   }
   switch (e.code) {
     case 'Space': e.preventDefault(); if (!e.repeat) { SFX.init(); SFX.resume(); G.pressJump(); } break;
-    case 'ShiftLeft': case 'ShiftRight': e.preventDefault(); if (!e.repeat) G.pressZip(); break;
-    case 'KeyF': e.preventDefault(); if (!e.repeat) G.doPointLaunch(); break;
-    case 'KeyQ': if (!e.repeat) { e.preventDefault(); G.doTrick(0); } break;
-    case 'KeyE': if (!e.repeat) { e.preventDefault(); G.doTrick(1); } break;
+    // PS R2 — hold to swing, release to launch
+    case 'ShiftLeft': case 'ShiftRight': e.preventDefault(); if (!e.repeat) { SFX.init(); SFX.resume(); G.input.swingHeld = true; G.pressSwing(); } break;
+    // PS ○ — web zip (point if locked, air dash otherwise); F = dedicated Zip to Point
+    case 'KeyE': case 'KeyF': e.preventDefault(); if (!e.repeat) { SFX.init(); SFX.resume(); G.pressZip(); } break;
+    // PS L3 — hold to dive (slingshot build-up)
+    case 'KeyC': case 'ControlLeft': case 'ControlRight': e.preventDefault(); G.input.diveHeld = true; break;
+    // PS △ — air trick
+    case 'KeyQ': if (!e.repeat) { e.preventDefault(); G.doTrick(null); } break;
     case 'KeyT': if (!e.repeat) cycleTod(); break;
     case 'KeyH': if (!e.repeat) toggleZen(); break;
     case 'KeyM': if (!e.repeat) toggleMute(); break;
@@ -718,6 +727,8 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => {
   switch (e.code) {
+    case 'ShiftLeft': case 'ShiftRight': if (G.input.swingHeld) { G.input.swingHeld = false; G.releaseSwing(); } break;
+    case 'KeyC': case 'ControlLeft': case 'ControlRight': G.input.diveHeld = false; break;
     case 'KeyW': case 'ArrowUp': G.keys.up = false; break;
     case 'KeyS': case 'ArrowDown': G.keys.down = false; break;
     case 'KeyA': G.keys.left = false; break;
@@ -745,8 +756,8 @@ function bindHoldButton(btn, onDown, onUp) {
 bindHoldButton(el.btnSwing, () => { G.input.swingHeld = true; G.pressSwing(); }, () => { if (G.input.swingHeld) { G.input.swingHeld = false; G.releaseSwing(); } });
 bindHoldButton(el.btnJump, () => G.pressJump(), null);
 bindHoldButton(el.btnZip, () => G.pressZip(), null);
+bindHoldButton(el.btnDive, () => { G.input.diveHeld = true; }, () => { G.input.diveHeld = false; });
 bindHoldButton(el.btnTrick, () => G.doTrick(null), null);
-bindHoldButton(el.btnLaunch, () => G.doPointLaunch(), null);
 
 el.btnMute.addEventListener('click', () => toggleMute());
 el.btnReset.addEventListener('click', () => { if (state.phase === 'playing') G.resetRun(); });
@@ -762,13 +773,101 @@ for (const b of el.gfxChips) b.addEventListener('click', () => { applyPreset(b.d
 el.tgMb.addEventListener('change', () => applyToggle('motionBlur', el.tgMb.checked));
 el.tgRefl.addEventListener('change', () => applyToggle('reflections', el.tgRefl.checked));
 el.tgRays.addEventListener('change', () => applyToggle('rays', el.tgRays.checked));
-el.reticle.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); SFX.init(); SFX.resume(); G.doPointLaunch(); });
+el.reticle.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); SFX.init(); SFX.resume(); G.pressPoint(); });
 el.btnResume.addEventListener('click', () => setPaused(false));
 el.btnPRestart.addEventListener('click', () => { setPaused(false); G.resetRun(); });
 el.btnPFree.addEventListener('click', () => { startGame('free'); });
 el.btnPScore.addEventListener('click', () => { startGame('attack'); });
 el.btnRetry.addEventListener('click', () => { startGame('attack'); });
 el.btnFreeOut.addEventListener('click', () => { startGame('free'); });
+
+/* ------------------------------ gamepad (Web Gamepad API) -------------- */
+const PAD = { connected: false, id: '', prev: {}, stickActive: false };
+function padDown(gp, i, thr) {
+  const b = gp.buttons && gp.buttons[i];
+  if (!b) return false;
+  return !!(b.pressed || (typeof b.value === 'number' && b.value > (thr == null ? 0.5 : thr)));
+}
+function padLabel(id) {
+  if (/dualsense|dualshock|playstation|054c|wireless controller/i.test(id)) return 'PS';
+  if (/xbox|xinput|045e/i.test(id)) return 'XBOX';
+  return 'PAD';
+}
+function releasePadInputs() {
+  if (G.input.swingHeld) { G.input.swingHeld = false; if (player.mode === 'swing') G.releaseSwing(); }
+  G.input.diveHeld = false;
+  if (PAD.stickActive) {
+    G.keys.left = G.keys.right = G.keys.up = G.keys.down = false;
+    PAD.stickActive = false;
+  }
+}
+function pollGamepad(dt) {
+  try {
+    if (typeof navigator.getGamepads !== 'function') return;
+    const pads = navigator.getGamepads();
+    let gp = null;
+    if (pads) for (let i = 0; i < pads.length; i++) { if (pads[i] && pads[i].connected) { gp = pads[i]; break; } }
+    if (!gp) {
+      if (PAD.connected) { PAD.connected = false; PAD.prev = {}; el.padPill.classList.add('hidden'); releasePadInputs(); }
+      return;
+    }
+    if (!PAD.connected) {
+      PAD.connected = true; PAD.id = gp.id || 'GAMEPAD';
+      el.padPill.textContent = '🎮 ' + padLabel(PAD.id) + ' PAD';
+      el.padPill.classList.remove('hidden');
+    }
+    const ax = gp.axes || [];
+    const lx = ax[0] || 0, ly = ax[1] || 0, rx = ax[2] || 0, ry = ax[3] || 0;
+    const r2 = padDown(gp, 7, 0.35), l2 = padDown(gp, 6, 0.35), l1 = padDown(gp, 4);
+    const x = padDown(gp, 0), o = padDown(gp, 1), tri = padDown(gp, 3);
+    const l3 = padDown(gp, 10), r3 = padDown(gp, 11);
+    const pv = PAD.prev;
+    const edge = (name, now) => now && !pv[name];
+    const active = state.phase === 'playing' && !state.paused;
+    if (state.phase === 'title' && edge('start', padDown(gp, 9))) { startGame('free'); }
+    if (state.phase === 'result' && edge('start', padDown(gp, 9))) { startGame('free'); }
+    if (active) {
+      SFX.resume();
+      // left stick = move / steer / pump (PS L3 direction)
+      const dz = 0.24;
+      if (Math.abs(lx) > dz || Math.abs(ly) > dz) {
+        G.keys.left = lx < -dz; G.keys.right = lx > dz;
+        G.keys.up = ly < -dz; G.keys.down = ly > dz;
+        PAD.stickActive = true;
+      } else if (PAD.stickActive) {
+        G.keys.left = G.keys.right = G.keys.up = G.keys.down = false;
+        PAD.stickActive = false;
+      }
+      // right stick = camera look (same inverted vertical feel as drag: stick down → look down)
+      if (Math.abs(rx) > 0.16) G.input.lookDX += rx * 360 * dt;
+      if (Math.abs(ry) > 0.16) G.input.lookDY += ry * 260 * dt;
+      // L2 + R2 = Zip to Point / Point Launch (checked first so the combo never starts a plain R2 swing)
+      const comboNow = r2 && l2;
+      if (comboNow && !(pv.r2 && pv.l2)) {
+        G.pressPoint();
+      } else if (edge('r2', r2)) {
+        G.input.swingHeld = true; G.pressSwing();
+      } else if (!r2 && pv.r2 && G.input.swingHeld) {
+        G.input.swingHeld = false; G.releaseSwing();
+      }
+      // L1 = Web Zip / Zip to Point
+      if (edge('l1', l1)) G.pressZip();
+      // × = Jump / Release Jump / Point Launch / Wall-Kick
+      if (edge('x', x)) G.pressJump();
+      // ○ = Web Zip (air dash / point)
+      if (edge('o', o)) G.pressZip();
+      // △ = Trick / Flip
+      if (edge('tri', tri)) G.doTrick(null);
+      // L3 / R3 = Dive hold
+      G.input.diveHeld = !!(l3 || r3);
+    } else if (state.phase === 'title' || state.phase === 'result' || state.paused) {
+      releasePadInputs();
+    }
+    pv.r2 = r2; pv.l2 = l2; pv.l1 = l1; pv.x = x; pv.o = o; pv.tri = tri; pv.start = padDown(gp, 9);
+  } catch (err) { /* gamepad errors never break the game */ }
+}
+window.addEventListener('gamepadconnected', () => { /* picked up on next poll */ });
+window.addEventListener('gamepaddisconnected', () => { releasePadInputs(); PAD.connected = false; PAD.prev = {}; if (el.padPill) el.padPill.classList.add('hidden'); });
 
 /* ------------------------------ resize --------------------------------- */
 function resize() {
@@ -798,6 +897,7 @@ function frame(now) {
   dt = Math.min(dt, 0.05);
   state.t += dt;
   frameNo++;
+  pollGamepad(dt);
 
   // fps meter + adaptive internal resolution
   fpsAcc += rawDt; fpsCount++;
@@ -854,7 +954,7 @@ function frame(now) {
       updateReticle();
       updateHUD(dt);
       SFX.updateWind(state.paused ? 0 : player.vel.length());
-      drawSpeedLines(state.paused || state.zen ? 0 : player.vel.length());
+      drawSpeedLines(state.paused || state.zen ? 0 : player.vel.length(), state.paused ? 0 : (player.diving ? 1 : 0));
     }
   }
 
@@ -889,8 +989,11 @@ requestAnimationFrame(frame);
 /* ------------------------------ debug / QA API ------------------------- */
 window.__WEB_SWINGER__ = {
   state, player, cells, hero, TOD_ORDER: WS.TOD_ORDER, TODS: WS.TODS, post,
-  start: startGame, reset: G.resetRun, zip: () => G.pressZip(), launch: () => G.doPointLaunch(), trick: (k) => G.doTrick(k),
+  start: startGame, reset: G.resetRun, zip: () => G.pressZip(), point: () => G.pressPoint(), launch: () => G.doPointLaunch(), trick: (k) => G.doTrick(k),
   jump: () => G.pressJump(), pressSwing: () => G.pressSwing(), releaseSwing: () => G.releaseSwing(),
+  dive: (v) => { G.input.diveHeld = !!v; },
+  holdSwing: (v) => { G.input.swingHeld = !!v; if (v) G.pressSwing(); else G.releaseSwing(); },
+  pad: () => ({ connected: PAD.connected, id: PAD.id, label: el.padPill.textContent, shown: !el.padPill.classList.contains('hidden') }),
   setTod: (n) => { applyTod(n); SFX.init(); SFX.ui(); },
   cycleTod,
   togglePause: () => setPaused(!state.paused),
@@ -903,8 +1006,9 @@ window.__WEB_SWINGER__ = {
   endAttack,
   look(dx, dy) { G.input.lookDX += dx; G.input.lookDY += dy; },
   key(code, down) {
-    const m = { KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right', ArrowLeft: 'lookL', ArrowRight: 'lookR' };
+    const m = { KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right', ArrowLeft: 'lookL', ArrowRight: 'lookR', ArrowUp: 'lookUp', ArrowDown: 'lookDown' };
     if (m[code]) G.keys[m[code]] = !!down;
+    else if (code === 'KeyC' || code === 'Control') G.input.diveHeld = !!down;
   },
   audio() { return SFX.ctx ? { state: SFX.ctx.state, muted: SFX.muted, pad: !!SFX.padGain, padTimer: !!SFX.padTimer } : null; },
   get speed() { return player.vel.length(); },
@@ -917,6 +1021,10 @@ window.__WEB_SWINGER__ = {
     player.mode = 'free'; player.trick = null; player.wall = null; player.rope = 0;
     player.trickCooldown = 0; player.wallRunCooldown = 0; player.attachCooldown = 0.2; player.zipCooldown = 0;
     player.grounded = false; player.launchT = 0; player.airJumpT = 0;
+    player.zipCharges = 2; player.airZipCooldown = 0; player.diveEnergy = 0; player.diveGrace = 0; player.diving = false; player.diveT = 0; player.launchWindow = 0;
+    player.bufferSwing = 0; player.bufferZip = 0; player.bufferJump = 0;
+    player.pointZipCount = 0; player.releaseJumpCount = 0;
+    if (window.WS3 && WS3.game && WS3.game.updatePerchLock) window.WS3.game.updatePerchLock();
     const l = Math.hypot(vx || 0, vz == null ? -1 : vz) || 1;
     G.camDir.set((vx || 0) / l, 0, (vz == null ? -1 : vz) / l);
     G.look.pitch = 0.08; G.look.manualT = 0;
@@ -947,6 +1055,9 @@ window.__WEB_SWINGER__ = {
       heroVisible: hero.visible, fov: +camera.fov.toFixed(1),
       camYaw: +Math.atan2(G.camDir.x, G.camDir.z).toFixed(3), camPitch: +G.look.pitch.toFixed(3),
       airJumpT: +player.airJumpT.toFixed(2), bufferSwing: +player.bufferSwing.toFixed(2),
+      zipCharges: player.zipCharges, diveEnergy: +player.diveEnergy.toFixed(3), diving: !!player.diving,
+      launchWindow: +player.launchWindow.toFixed(3), launchT: +player.launchT.toFixed(3),
+      pointZipCount: player.pointZipCount || 0, releaseJumpCount: player.releaseJumpCount || 0,
       previewValid: player.previewValid, zipValid: player.zipValid,
       preview: player.previewValid ? [+player.preview.x.toFixed(1), +player.preview.y.toFixed(1), +player.preview.z.toFixed(1)] : null,
       reticle: el.reticle.className, gridCells: cells.size, built: !!post.rt.scene, fps: window.__fps || null
